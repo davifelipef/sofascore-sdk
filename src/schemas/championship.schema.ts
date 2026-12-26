@@ -1,16 +1,18 @@
 import { z } from "zod";
+import { countrySchema } from "./common.schema.js";
 
 export const sportSchema = z.looseObject({
   id: z.number().int(),
   name: z.string(),
-  slug: z.string()
+  slug: z.string(),
 });
 
 export const categorySchema = z.looseObject({
   id: z.number().int(),
   name: z.string(),
   slug: z.string(),
-  sport: sportSchema
+  sport: sportSchema,
+  country: countrySchema.optional(),
 });
 
 export const championshipSchema = z.looseObject({
@@ -37,9 +39,9 @@ export const championshipSchema = z.looseObject({
 });
 
 export const championshipResponseSchema = z.looseObject({
-  uniqueTournament: championshipSchema
+  uniqueTournament: championshipSchema,
 });
 
 export const championshipSearchResponseSchema = z.looseObject({
-  uniqueTournaments: z.array(championshipSchema)
+  uniqueTournaments: z.array(championshipSchema),
 });

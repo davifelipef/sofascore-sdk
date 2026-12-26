@@ -1,24 +1,15 @@
-import {
-  describe,
-  it,
-  expect,
-  beforeEach,
-  afterEach
-} from "vitest";
+import { describe, it, expect, beforeEach, afterEach } from "vitest";
 
 import { SofascoreClient } from "../../src/client/client.js";
 
-import {
-  HttpError,
-  ValidationError
-} from "../../src/client/errors.js";
+import { HttpError, ValidationError } from "../../src/client/errors.js";
 
 import { MockTransport } from "../mocks/mock-transport.js";
 
 import {
   championshipSearchFixture,
   multiSportSearchFixture,
-  emptySearchFixture
+  emptySearchFixture,
 } from "../fixtures/championship-search.fixture.js";
 
 describe("Championship search", () => {
@@ -31,17 +22,17 @@ describe("Championship search", () => {
 
     transport.register(
       "/search/unique-tournaments/brasileirao",
-      championshipSearchFixture
+      championshipSearchFixture,
     );
 
     transport.register(
       "/search/unique-tournaments/premier%20league",
-      multiSportSearchFixture
+      multiSportSearchFixture,
     );
 
     transport.register(
       "/search/unique-tournaments/xyzabc123",
-      emptySearchFixture
+      emptySearchFixture,
     );
   });
 
@@ -50,35 +41,30 @@ describe("Championship search", () => {
   });
 
   it("should search championships by name", async () => {
-    const results = await client.championships.search(
-      "brasileirao"
-    );
+    const results = await client.championships.search("brasileirao");
 
     expect(results).toHaveLength(2);
-    expect(results.map(result => result.id)).toEqual([
-      325,
-      390
-    ]);
+    expect(results.map((result) => result.id)).toEqual([325, 390]);
   });
 
   it("should encode spaces in search queries", async () => {
     await client.championships.search("premier league");
 
     expect(transport.getRequests()).toEqual([
-      "/search/unique-tournaments/premier%20league"
+      "/search/unique-tournaments/premier%20league",
     ]);
   });
 
   it("should encode accented characters", async () => {
     transport.register(
       "/search/unique-tournaments/Brasileir%C3%A3o",
-      championshipSearchFixture
+      championshipSearchFixture,
     );
 
     await client.championships.search("Brasileirão");
 
     expect(transport.getRequests()).toEqual([
-      "/search/unique-tournaments/Brasileir%C3%A3o"
+      "/search/unique-tournaments/Brasileir%C3%A3o",
     ]);
   });
 
@@ -86,28 +72,22 @@ describe("Championship search", () => {
     await client.championships.search("  brasileirao  ");
 
     expect(transport.getRequests()).toEqual([
-      "/search/unique-tournaments/brasileirao"
+      "/search/unique-tournaments/brasileirao",
     ]);
   });
 
   it("should return championships from multiple sports", async () => {
-    const results = await client.championships.search(
-      "premier league"
-    );
+    const results = await client.championships.search("premier league");
 
-    expect(
-      results.map(result => result.category.sport.slug)
-    ).toEqual([
+    expect(results.map((result) => result.category.sport.slug)).toEqual([
       "football",
       "cricket",
-      "darts"
+      "darts",
     ]);
   });
 
   it("should return an empty array when no results exist", async () => {
-    const results = await client.championships.search(
-      "xyzabc123"
-    );
+    const results = await client.championships.search("xyzabc123");
 
     expect(results).toEqual([]);
   });
@@ -115,30 +95,27 @@ describe("Championship search", () => {
   it.each(["", " ", "   ", "\t", "\n"])(
     "should reject empty search query: %j",
     async (query) => {
-      await expect(
-        client.championships.search(query)
-      ).rejects.toBeInstanceOf(RangeError);
+      await expect(client.championships.search(query)).rejects.toBeInstanceOf(
+        RangeError,
+      );
 
       expect(transport.getRequests()).toHaveLength(0);
-    }
+    },
   );
 
   it("should reject invalid responses", async () => {
-    transport.register(
-      "/search/unique-tournaments/invalid",
-      {
-        uniqueTournaments: "invalid"
-      }
-    );
+    transport.register("/search/unique-tournaments/invalid", {
+      uniqueTournaments: "invalid",
+    });
 
-    await expect(
-      client.championships.search("invalid")
-    ).rejects.toBeInstanceOf(ValidationError);
+    await expect(client.championships.search("invalid")).rejects.toBeInstanceOf(
+      ValidationError,
+    );
   });
 
   it("should propagate HTTP errors", async () => {
     await expect(
-      client.championships.search("unregistered")
+      client.championships.search("unregistered"),
     ).rejects.toBeInstanceOf(HttpError);
   });
 
@@ -149,10 +126,24 @@ describe("Championship search", () => {
 
     await expect(
       client.championships.search("brasileirao", {
-        signal: controller.signal
-      })
+        signal: controller.signal,
+      }),
     ).rejects.toMatchObject({
-      name: "AbortError"
+      name: "AbortError",
     });
+  });
+
+  it("should return country information in search results", async () => {
+    const results = await client.championships.search("brasileirao");
+
+    expect(results.map((result) => result.category.country?.alpha2)).toEqual([
+      "BR",
+      "BR",
+    ]);
+
+    expect(results.map((result) => result.category.country?.name)).toEqual([
+      "Brazil",
+      "Brazil",
+    ]);
   });
 });

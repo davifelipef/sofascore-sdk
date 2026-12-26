@@ -10,8 +10,14 @@ export const championshipFixture = {
       sport: {
         id: 1,
         name: "Football",
-        slug: "football"
-      }
+        slug: "football",
+      },
+      country: {
+        alpha2: "BR",
+        alpha3: "BRA",
+        name: "Brazil",
+        slug: "brazil",
+      },
     },
     hasRounds: true,
     hasGroups: false,
@@ -20,7 +26,7 @@ export const championshipFixture = {
     tier: 1,
     titleHolder: {
       id: 5981,
-      name: "Flamengo"
-    }
-  }
+      name: "Flamengo",
+    },
+  },
 };

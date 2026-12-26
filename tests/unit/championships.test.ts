@@ -1,23 +1,12 @@
-import {
-  describe,
-  it,
-  expect,
-  beforeEach,
-  afterEach
-} from "vitest";
+import { describe, it, expect, beforeEach, afterEach } from "vitest";
 
 import { SofascoreClient } from "../../src/client/client.js";
 
-import {
-  HttpError,
-  ValidationError
-} from "../../src/client/errors.js";
+import { HttpError, ValidationError } from "../../src/client/errors.js";
 
 import { MockTransport } from "../mocks/mock-transport.js";
 
-import {
-  championshipFixture
-} from "../fixtures/championship.fixture.js";
+import { championshipFixture } from "../fixtures/championship.fixture.js";
 
 describe("Championships", () => {
   let transport: MockTransport;
@@ -27,10 +16,7 @@ describe("Championships", () => {
     transport = new MockTransport();
     client = new SofascoreClient(transport);
 
-    transport.register(
-      "/unique-tournament/325",
-      championshipFixture
-    );
+    transport.register("/unique-tournament/325", championshipFixture);
   });
 
   afterEach(async () => {
@@ -42,17 +28,13 @@ describe("Championships", () => {
 
     expect(championship.id).toBe(325);
 
-    expect(championship.name).toBe(
-      "Campeonato Brasileiro Série A"
-    );
+    expect(championship.name).toBe("Campeonato Brasileiro Série A");
   });
 
   it("should request the correct endpoint", async () => {
     await client.championships.get(325);
 
-    expect(transport.getRequests()).toEqual([
-      "/unique-tournament/325"
-    ]);
+    expect(transport.getRequests()).toEqual(["/unique-tournament/325"]);
   });
 
   it("should return the championship category", async () => {
@@ -74,37 +56,37 @@ describe("Championships", () => {
 
     expect(championship.titleHolder).toEqual({
       id: 5981,
-      name: "Flamengo"
+      name: "Flamengo",
     });
   });
 
   it("should reject invalid responses", async () => {
     transport.register("/unique-tournament/325", {
       uniqueTournament: {
-        id: "invalid"
-      }
+        id: "invalid",
+      },
     });
 
-    await expect(
-      client.championships.get(325)
-    ).rejects.toBeInstanceOf(ValidationError);
+    await expect(client.championships.get(325)).rejects.toBeInstanceOf(
+      ValidationError,
+    );
   });
 
   it("should propagate HTTP errors", async () => {
-    await expect(
-      client.championships.get(999999)
-    ).rejects.toBeInstanceOf(HttpError);
+    await expect(client.championships.get(999999)).rejects.toBeInstanceOf(
+      HttpError,
+    );
   });
 
   it.each([0, -1, 1.5, NaN, Infinity])(
     "should reject invalid championship ID: %s",
     async (id) => {
-      await expect(
-        client.championships.get(id)
-      ).rejects.toBeInstanceOf(RangeError);
+      await expect(client.championships.get(id)).rejects.toBeInstanceOf(
+        RangeError,
+      );
 
       expect(transport.getRequests()).toHaveLength(0);
-    }
+    },
   );
 
   it("should support request cancellation", async () => {
@@ -114,10 +96,54 @@ describe("Championships", () => {
 
     await expect(
       client.championships.get(325, {
-        signal: controller.signal
-      })
+        signal: controller.signal,
+      }),
     ).rejects.toMatchObject({
-      name: "AbortError"
+      name: "AbortError",
     });
+  });
+
+  it("should return typed championship category country", async () => {
+    const championship = await client.championships.get(325);
+
+    expect(championship.category.country?.alpha2).toBe("BR");
+    expect(championship.category.country?.alpha3).toBe("BRA");
+    expect(championship.category.country?.name).toBe("Brazil");
+    expect(championship.category.country?.slug).toBe("brazil");
+  });
+
+  it("should support categories without country information", async () => {
+    const fixture = structuredClone(championshipFixture);
+
+    const { country, ...category } = fixture.uniqueTournament.category;
+
+    transport.register("/unique-tournament/325", {
+      uniqueTournament: {
+        ...fixture.uniqueTournament,
+        category,
+      },
+    });
+
+    const championship = await client.championships.get(325);
+
+    expect(championship.category.country).toBeUndefined();
+  });
+
+  it("should reject invalid category country information", async () => {
+    transport.register("/unique-tournament/325", {
+      uniqueTournament: {
+        ...championshipFixture.uniqueTournament,
+        category: {
+          ...championshipFixture.uniqueTournament.category,
+          country: {
+            alpha2: 123,
+          },
+        },
+      },
+    });
+
+    await expect(client.championships.get(325)).rejects.toBeInstanceOf(
+      ValidationError,
+    );
   });
 });
