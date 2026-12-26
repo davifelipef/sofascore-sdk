@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   live-integration:
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
     timeout-minutes: 10
 
     steps:
@@ -27,7 +27,7 @@ jobs:
         run: npm ci
 
       - name: Install Chromium
-        run: npx playwright install chromium
+        run: npx playwright install --with-deps chromium
 
       - name: Run live integration tests
         env:
