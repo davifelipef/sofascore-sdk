@@ -3,6 +3,7 @@
 [![npm version](https://img.shields.io/npm/v/sofascore-sdk)](https://www.npmjs.com/package/sofascore-sdk)
 [![npm downloads](https://img.shields.io/npm/dm/sofascore-sdk)](https://www.npmjs.com/package/sofascore-sdk)
 [![CI](https://github.com/davifelipef/sofascore-sdk/actions/workflows/ci.yml/badge.svg)](https://github.com/davifelipef/sofascore-sdk/actions/workflows/ci.yml)
+[![Live Integration](https://github.com/davifelipef/sofascore-sdk/actions/workflows/live.yml/badge.svg)](https://github.com/davifelipef/sofascore-sdk/actions/workflows/live.yml)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
 ![Node.js](https://img.shields.io/badge/Node.js-22%20%7C%2024-339933?logo=node.js&logoColor=white)
