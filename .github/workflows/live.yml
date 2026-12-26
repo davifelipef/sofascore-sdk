@@ -1,8 +1,8 @@
 name: Live Integration
 
 on:
-  schedule:
-    - cron: "17 9 * * *"
+  # schedule:
+  #   - cron: "17 9 * * *"
   workflow_dispatch:
 
 permissions:
@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   live-integration:
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
     timeout-minutes: 10
 
     steps:
@@ -27,7 +27,7 @@ jobs:
         run: npm ci
 
       - name: Install Chromium
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install chromium
 
       - name: Run live integration tests
         env:
